@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>WED FINANÇAS Premium</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+
+    body {
+      background: #020617;
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,.06);
+    }
+
+    .card-hover {
+      transition: .25s;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 30px rgba(16,185,129,.08);
+    }
+
+    .scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .scrollbar::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 999px;
+    }
+
+  </style>
+
+</head>
+
+<body class="text-white min-h-screen">
+
+  <!-- TOAST -->
+  <div id="toast"
+    class="hidden fixed top-5 right-5 z-50 px-5 py-3 rounded-2xl font-bold shadow-2xl">
+  </div>
+
+  <!-- LOGIN -->
+  <section id="authScreen"
+    class="min-h-screen flex items-center justify-center p-5">
+
+    <div class="glass w-full max-w-md rounded-3xl p-7 shadow-2xl">
+
+      <h1 class="text-4xl font-black text-center text-emerald-400 mb-2">
+        WED FINANÇAS
+      </h1>
+
+      <p class="text-center text-slate-400 mb-8">
+        Plataforma financeira inteligente
+      </p>
+
+      <div class="space-y-4">
+
+        <input
+          id="name"
+          type="text"
+          placeholder="Seu nome"
+          class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 outline-none focus:border-emerald-500"
+        />
+
+        <input
+          id="email"
+          type="email"
+          placeholder="Seu e-mail"
+          class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 outline-none focus:border-emerald-500"
+        />
+
+        <input
+          id="password"
+          type="password"
+          placeholder="Sua senha"
+          class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 outline-none focus:border-emerald-500"
+        />
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+
+          <button
+            id="loginBtn"
+            onclick="login()"
+            class="bg-emerald-500 hover:bg-emerald-400 rounded-2xl py-3 font-bold text-black transition-all">
+
+            Entrar
+
+          </button>
+
+          <button
+            onclick="register()"
+            class="border border-slate-700 hover:bg-slate-800 rounded-2xl py-3 font-bold transition-all">
+
+            Cadastrar
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- APP -->
+  <section id="appScreen" class="hidden min-h-screen">
+
+    <div class="flex flex-col lg:flex-row min-h-screen">
+
+      <!-- SIDEBAR -->
+      <aside class="w-full lg:w-72 glass border-r border-slate-800 p-6 flex flex-col justify-between">
+
+        <div>
+
+          <div class="flex items-center gap-3 mb-10">
+
+            <div class="bg-emerald-500/10 p-3 rounded-2xl">
+              <i class="fa-solid fa-wallet text-emerald-400 text-xl"></i>
+            </div>
+
+            <div>
+              <h1 class="text-2xl font-black text-emerald-400">
+                WED FINANÇAS
+              </h1>
+            </div>
+
+          </div>
+
+          <div class="glass rounded-2xl p-4 mb-6">
+
+            <h2 id="userName" class="font-bold text-lg"></h2>
+
+            <p id="userEmail" class="text-slate-400 text-sm"></p>
+
+          </div>
+
+          <button
+            onclick="toggleTheme()"
+            class="w-full bg-slate-900 hover:bg-slate-800 rounded-2xl py-3 font-bold transition-all mb-3">
+
+            Alternar Tema
+
+          </button>
+
+          <button
+            onclick="exportCSV()"
+            class="w-full bg-blue-500 hover:bg-blue-400 text-black rounded-2xl py-3 font-bold transition-all">
+
+            Exportar CSV
+
+          </button>
+
+        </div>
+
+        <button
+          onclick="logout()"
+          class="bg-rose-500 hover:bg-rose-400 text-black font-bold rounded-2xl py-3 transition-all">
+
+          Sair
+
+        </button>
+
+      </aside>
+
+      <!-- MAIN -->
+      <main class="flex-1 p-5 lg:p-8 space-y-6">
+
+        <!-- FORM -->
+        <div class="glass rounded-3xl p-6">
+
+          <div class="grid grid-cols-1 lg:grid-cols-6 gap-3">
+
+            <input
+              id="transactionName"
+              type="text"
+              placeholder="Descrição"
+              class="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 outline-none"
+            />
+
+            <input
+              id="transactionValue"
+              type="number"
+              placeholder="Valor"
+              class="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 outline-none"
+            />
+
+            <select
+              id="transactionType"
+              class="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 outline-none">
+
+              <option value="receita">Receita</option>
+              <option value="despesa">Despesa</option>
+
+            </select>
+
+            <select
+              id="transactionCategory"
+              class="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 outline-none">
+
+              <option value="Alimentação">🍔 Alimentação</option>
+              <option value="Transporte">🚗 Transporte</option>
+              <option value="Lazer">🎮 Lazer</option>
+              <option value="Moradia">🏠 Moradia</option>
+              <option value="Saúde">💊 Saúde</option>
+              <option value="Salário">💰 Salário</option>
+              <option value="Outros">📦 Outros</option>
+
+            </select>
+
+            <input
+              id="transactionDate"
+              type="date"
+              class="bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 outline-none"
+            />
+
+            <button
+              onclick="addTransaction()"
+              class="bg-emerald-500 hover:bg-emerald-400 text-black rounded-2xl px-6 py-3 font-bold transition-all">
+
+              Adicionar
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- SEARCH -->
+        <div class="glass rounded-3xl p-4">
+
+          <input
+            id="searchInput"
+            onkeyup="filterTransactions()"
+            type="text"
+            placeholder="Buscar transações..."
+            class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 outline-none"
+          />
+
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+          <div class="glass rounded-3xl p-5 card-hover">
+
+            <p class="text-slate-400 text-sm mb-2">Saldo</p>
+
+            <h3 id="saldoAtual" class="text-3xl font-black"></h3>
+
+          </div>
+
+          <div class="glass rounded-3xl p-5 card-hover">
+
+            <p class="text-emerald-400 text-sm mb-2">Receitas</p>
+
+            <h3 id="receitas"
+              class="text-3xl font-black text-emerald-400"></h3>
+
+          </div>
+
+          <div class="glass rounded-3xl p-5 card-hover">
+
+            <p class="text-rose-400 text-sm mb-2">Despesas</p>
+
+            <h3 id="despesas"
+              class="text-3xl font-black text-rose-400"></h3>
+
+          </div>
+
+          <div class="glass rounded-3xl p-5 card-hover">
+
+            <p class="text-blue-400 text-sm mb-2">Transações</p>
+
+            <h3 id="totalTransactions"
+              class="text-3xl font-black text-blue-400"></h3>
+
+          </div>
+
+        </div>
+
+        <!-- CHART -->
+        <div class="glass rounded-3xl p-6">
+
+          <h2 class="text-xl font-black mb-5">
+            Despesas por Categoria
+          </h2>
+
+          <canvas id="incomeChart"></canvas>
+
+        </div>
+
+        <!-- TRANSAÇÕES -->
+        <div class="glass rounded-3xl p-6">
+
+          <h2 class="text-xl font-black mb-5">
+            Transações
+          </h2>
+
+          <div id="transactionsList"
+            class="space-y-3 max-h-[500px] overflow-y-auto scrollbar">
+          </div>
+
+        </div>
+
+      </main>
+
+    </div>
+
+  </section>
+
+<script>
+
+let currentUser = null;
+let incomeChart = null;
+let filteredTransactions = [];
+
+document.getElementById('transactionDate').valueAsDate = new Date();
+
+function showToast(message, type='success') {
+
+  const toast = document.getElementById('toast');
+
+  toast.innerText = message;
+
+  toast.className = `
+    fixed top-5 right-5 z-50
+    px-5 py-3 rounded-2xl
+    font-bold shadow-2xl
+    ${type === 'success'
+      ? 'bg-emerald-500 text-black'
+      : 'bg-rose-500 text-white'}
+  `;
+
+  setTimeout(() => {
+    toast.classList.add('hidden');
+  }, 3000);
+}
+
+function formatCurrency(value) {
+
+  return value.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  });
+}
+
+async function hashPassword(password) {
+
+  const encoder = new TextEncoder();
+
+  const data = encoder.encode(password);
+
+  const hashBuffer =
+    await crypto.subtle.digest('SHA-256', data);
+
+  const hashArray =
+    Array.from(new Uint8Array(hashBuffer));
+
+  return hashArray
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function register() {
+
+  const name =
+    document.getElementById('name').value.trim();
+
+  const email =
+    document.getElementById('email').value.trim();
+
+  const password =
+    document.getElementById('password').value.trim();
+
+  if(!name || !email || !password) {
+
+    showToast('Preencha todos os campos', 'error');
+
+    return;
+  }
+
+  const users =
+    JSON.parse(localStorage.getItem('wed_users')) || [];
+
+  if(users.find(u => u.email === email)) {
+
+    showToast('E-mail já cadastrado', 'error');
+
+    return;
+  }
+
+  const hashed = await hashPassword(password);
+
+  users.push({
+    name,
+    email,
+    password: hashed,
+    transactions: []
+  });
+
+  localStorage.setItem(
+    'wed_users',
+    JSON.stringify(users)
+  );
+
+  showToast('Cadastro realizado');
+}
+
+async function login() {
+
+  const btn = document.getElementById('loginBtn');
+
+  btn.disabled = true;
+
+  btn.innerText = 'Entrando...';
+
+  try {
+
+    const email =
+      document.getElementById('email').value.trim();
+
+    const password =
+      document.getElementById('password').value.trim();
+
+    const users =
+      JSON.parse(localStorage.getItem('wed_users')) || [];
+
+    const hashed = await hashPassword(password);
+
+    const user = users.find(u =>
+      u.email === email &&
+      u.password === hashed
+    );
+
+    if(!user) {
+
+      showToast('Credenciais inválidas', 'error');
+
+      return;
+    }
+
+    currentUser = user;
+
+    localStorage.setItem(
+      'wed_logged_user',
+      JSON.stringify(user)
+    );
+
+    openDashboard();
+
+    showToast('Login realizado');
+
+  } finally {
+
+    btn.disabled = false;
+
+    btn.innerText = 'Entrar';
+  }
+}
+
+function openDashboard() {
+
+  document
+    .getElementById('authScreen')
+    .classList
+    .add('hidden');
+
+  document
+    .getElementById('appScreen')
+    .classList
+    .remove('hidden');
+
+  document.getElementById('userName').innerText =
+    currentUser.name;
+
+  document.getElementById('userEmail').innerText =
+    currentUser.email;
+
+  filteredTransactions = currentUser.transactions;
+
+  renderTransactions(filteredTransactions);
+
+  updateDashboard();
+
+  loadChart();
+}
+
+function logout() {
+
+  localStorage.removeItem('wed_logged_user');
+
+  location.reload();
+}
+
+function addTransaction() {
+
+  const name =
+    document.getElementById('transactionName')
+    .value
+    .trim();
+
+  const value = Number(
+    document.getElementById('transactionValue').value
+  );
+
+  const type =
+    document.getElementById('transactionType').value;
+
+  const category =
+    document.getElementById('transactionCategory').value;
+
+  const date =
+    document.getElementById('transactionDate').value;
+
+  if(!name || !value || !date) {
+
+    showToast('Preencha todos os campos', 'error');
+
+    return;
+  }
+
+  currentUser.transactions.unshift({
+
+    id: Date.now(),
+
+    name,
+
+    category,
+
+    value:
+      type === 'despesa'
+        ? -Math.abs(value)
+        : Math.abs(value),
+
+    type,
+
+    date
+  });
+
+  saveUserData();
+
+  filteredTransactions = currentUser.transactions;
+
+  renderTransactions(filteredTransactions);
+
+  updateDashboard();
+
+  refreshChart();
+
+  showToast('Transação adicionada');
+}
+
+function renderTransactions(listData) {
+
+  const list =
+    document.getElementById('transactionsList');
+
+  list.innerHTML = '';
+
+  if(!listData.length) {
+
+    list.innerHTML = `
+      <div class="text-center py-10 text-slate-500">
+        Nenhuma transação encontrada
+      </div>
+    `;
+
+    return;
+  }
+
+  listData.forEach(t => {
+
+    const div = document.createElement('div');
+
+    div.className = `
+      bg-slate-950 border border-slate-800
+      rounded-2xl p-4
+      flex justify-between items-center
+      card-hover
+    `;
+
+    div.innerHTML = `
+
+      <div>
+
+        <h3 class="font-bold">${t.name}</h3>
+
+        <div class="flex gap-2 mt-1 text-xs text-slate-400">
+
+          <span>${t.date}</span>
+
+          <span>${t.category}</span>
+
+        </div>
+
+      </div>
+
+      <div class="flex items-center gap-4">
+
+        <p class="font-bold ${
+          t.type === 'despesa'
+            ? 'text-rose-400'
+            : 'text-emerald-400'
+        }">
+
+          ${formatCurrency(Math.abs(t.value))}
+
+        </p>
+
+        <button
+          onclick="deleteTransaction(${t.id})"
+          class="text-rose-400 hover:text-rose-300">
+
+          <i class="fa-solid fa-trash"></i>
+
+        </button>
+
+      </div>
+
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+function deleteTransaction(id) {
+
+  currentUser.transactions =
+    currentUser.transactions.filter(t => t.id !== id);
+
+  saveUserData();
+
+  filteredTransactions = currentUser.transactions;
+
+  renderTransactions(filteredTransactions);
+
+  updateDashboard();
+
+  refreshChart();
+
+  showToast('Transação removida');
+}
+
+function updateDashboard() {
+
+  let receitas = 0;
+  let despesas = 0;
+
+  currentUser.transactions.forEach(t => {
+
+    if(t.type === 'receita') {
+      receitas += t.value;
+    } else {
+      despesas += Math.abs(t.value);
+    }
+  });
+
+  const saldo = receitas - despesas;
+
+  document.getElementById('saldoAtual').innerText =
+    formatCurrency(saldo);
+
+  document.getElementById('receitas').innerText =
+    formatCurrency(receitas);
+
+  document.getElementById('despesas').innerText =
+    formatCurrency(despesas);
+
+  document.getElementById('totalTransactions').innerText =
+    currentUser.transactions.length;
+}
+
+function loadChart() {
+
+  const ctx = document
+    .getElementById('incomeChart')
+    .getContext('2d');
+
+  const grouped = {};
+
+  currentUser.transactions.forEach(t => {
+
+    if(t.type === 'despesa') {
+
+      if(!grouped[t.category]) {
+        grouped[t.category] = 0;
+      }
+
+      grouped[t.category] += Math.abs(t.value);
+    }
+
+  });
+
+  const labels = Object.keys(grouped);
+
+  const values = Object.values(grouped);
+
+  const colors = [
+    '#10b981',
+    '#3b82f6',
+    '#f59e0b',
+    '#ef4444',
+    '#8b5cf6',
+    '#ec4899',
+    '#64748b'
+  ];
+
+  incomeChart = new Chart(ctx, {
+
+    type: 'doughnut',
+
+    data: {
+
+      labels,
+
+      datasets: [{
+
+        data: values,
+
+        backgroundColor: colors,
+
+        borderWidth: 0
+
+      }]
+    },
+
+    options: {
+
+      responsive: true,
+
+      plugins: {
+
+        legend: {
+
+          position: 'bottom',
+
+          labels: {
+
+            color: '#fff',
+
+            padding: 20
+          }
+        }
+      }
+    }
+  });
+}
+
+function refreshChart() {
+
+  if(incomeChart) {
+    incomeChart.destroy();
+  }
+
+  loadChart();
+}
+
+function saveUserData() {
+
+  const users =
+    JSON.parse(localStorage.getItem('wed_users')) || [];
+
+  const updated = users.map(u =>
+    u.email === currentUser.email
+      ? currentUser
+      : u
+  );
+
+  localStorage.setItem(
+    'wed_users',
+    JSON.stringify(updated)
+  );
+
+  localStorage.setItem(
+    'wed_logged_user',
+    JSON.stringify(currentUser)
+  );
+}
+
+function filterTransactions() {
+
+  const query =
+    document.getElementById('searchInput')
+    .value
+    .toLowerCase();
+
+  filteredTransactions =
+    currentUser.transactions.filter(t =>
+      t.name.toLowerCase().includes(query)
+    );
+
+  renderTransactions(filteredTransactions);
+}
+
+function exportCSV() {
+
+  let csv =
+    'Nome,Valor,Tipo,Data,Categoria\\n';
+
+  currentUser.transactions.forEach(t => {
+
+    csv += `${t.name},${t.value},${t.type},${t.date},${t.category}\\n`;
+  });
+
+  const blob = new Blob([csv], {
+    type: 'text/csv;charset=utf-8;'
+  });
+
+  const link = document.createElement('a');
+
+  link.href = URL.createObjectURL(blob);
+
+  link.download = 'transacoes.csv';
+
+  link.click();
+
+  showToast('CSV exportado');
+}
+
+function toggleTheme() {
+
+  document.documentElement.classList.toggle('dark');
+
+  const isDark =
+    document.documentElement.classList.contains('dark');
+
+  localStorage.setItem(
+    'theme',
+    isDark ? 'dark' : 'light'
+  );
+
+  showToast('Tema alterado');
+}
+
+window.onload = () => {
+
+  const theme = localStorage.getItem('theme');
+
+  if(theme === 'light') {
+
+    document.documentElement.classList.remove('dark');
+  }
+
+  const loggedUser = JSON.parse(
+    localStorage.getItem('wed_logged_user')
+  );
+
+  if(loggedUser) {
+
+    currentUser = loggedUser;
+
+    openDashboard();
+  }
+}
+
+</script>
+
+</body>
+</html>
